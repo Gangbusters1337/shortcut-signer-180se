@@ -1,0 +1,30 @@
+name: Sign Shortcut
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shortcuts/*.shortcut"
+      - ".github/workflows/sign-shortcut.yml"
+
+jobs:
+  sign:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Sign shortcut
+        run: |
+          mkdir -p signed
+          shortcuts sign \
+            --mode anyone \
+            --input "shortcuts/Search Missed Call on 180.se.shortcut" \
+            --output "signed/Search Missed Call on 180.se.shortcut"
+          test -s "signed/Search Missed Call on 180.se.shortcut"
+
+      - name: Upload signed shortcut
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-shortcut
+          path: "signed/Search Missed Call on 180.se.shortcut"
